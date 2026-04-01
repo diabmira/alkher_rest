@@ -1,0 +1,70 @@
+{
+  "users": [
+    {
+      "id": "demoCustomer001",
+      "name": "Demo Customer",
+      "phone": "0000000001",
+      "role": "customer",
+      "profileImageUrl": "",
+      "favorites": [],
+      "orderHistory": []
+    },
+    {
+      "id": "demoWaiter001",
+      "name": "Demo Waiter",
+      "phone": "0000000002",
+      "role": "waiter",
+      "profileImageUrl": ""
+    },
+    {
+      "id": "demoAdmin001",
+      "name": "Demo Admin",
+      "phone": "0000000003",
+      "role": "admin",
+      "profileImageUrl": ""
+    }
+  ],
+  "menu": [
+    {
+      "id": "dish_burger",
+      "name": "Classic Burger",
+      "description": "Beef burger with fries",
+      "price": 42.0,
+      "category": "Main",
+      "imageUrl": "",
+      "isAvailable": true,
+      "preparationMinutes": 15,
+      "orderCount": 10,
+      "tags": ["popular", "beef"]
+    },
+    {
+      "id": "dish_pasta",
+      "name": "Creamy Pasta",
+      "description": "Pasta in mushroom cream sauce",
+      "price": 36.0,
+      "category": "Main",
+      "imageUrl": "",
+      "isAvailable": true,
+      "preparationMinutes": 12,
+      "orderCount": 7,
+      "tags": ["vegetarian"]
+    }
+  ],
+  "tables": [
+    { "id": "t1", "number": 1, "seats": 4, "status": "available" },
+    { "id": "t2", "number": 2, "seats": 2, "status": "occupied" }
+  ],
+  "restaurant": {
+    "id": "info",
+    "name": "DineEasy Restaurant",
+    "address": "123 Main St, City",
+    "phone": "+972501234567",
+    "latitude": 32.0853,
+    "longitude": 34.7818,
+    "openingHours": {
+      "sun-thu": "09:00-22:00",
+      "fri-sat": "10:00-23:00"
+    },
+    "imageUrl": ""
+  }
+}

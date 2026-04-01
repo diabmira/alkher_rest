@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Alkher Restaurant</string>
+    <string name="brand_subtitle">Fresh food, fast service</string>
+    <string name="switch_role">Back</string>
+    <string name="send_otp">Send OTP</string>
+    <string name="verify_otp">Verify OTP</string>
+    <string name="place_order">Place Order</string>
+</resources>

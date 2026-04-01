@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "320700461034",
+    "project_id": "dineeasy-dfdf4",
+    "storage_bucket": "dineeasy-dfdf4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:320700461034:android:6aff9813efcee077e38c93",
+        "android_client_info": {
+          "package_name": "com.dineeasy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOA19Net9rKH6XVBjejjGeQBOrcTx3fGY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

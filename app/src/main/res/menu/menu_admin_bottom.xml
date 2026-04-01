@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menu_admin_menu" android:title="Menu CRUD" android:icon="@android:drawable/ic_menu_edit"/>
+    <item android:id="@+id/menu_admin_orders" android:title="Dashboard" android:icon="@android:drawable/ic_menu_agenda"/>
+    <item android:id="@+id/menu_admin_staff" android:title="Staff" android:icon="@android:drawable/ic_menu_manage"/>
+</menu>

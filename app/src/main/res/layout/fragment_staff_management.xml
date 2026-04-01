@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <EditText
+        android:id="@+id/etStaffUid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="User UID to promote" />
+
+    <Button
+        android:id="@+id/btnPromoteWaiter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableStart="@android:drawable/ic_menu_upload"
+        android:drawablePadding="6dp"
+        android:gravity="center"
+        android:text="Promote to Waiter" />
+
+    <TextView
+        android:id="@+id/tvWaitersList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:text="Waiters..." />
+</LinearLayout>
