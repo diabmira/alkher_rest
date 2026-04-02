@@ -8,22 +8,15 @@ import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import com.dineeasy.R;
 import com.dineeasy.utils.AuthManager;
 import com.dineeasy.utils.Constants;
 import com.dineeasy.utils.FirebaseHelper;
 import com.dineeasy.utils.LocalSessionManager;
-import com.google.firebase.FirebaseException;
-import com.google.firebase.auth.PhoneAuthCredential;
-import com.google.firebase.auth.PhoneAuthOptions;
-import com.google.firebase.auth.PhoneAuthProvider;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
 public class LoginActivity extends AppCompatActivity {
-    private EditText etPhone;
     private EditText etUsername;
     private EditText etPassword;
     private ProgressBar progressBar;
@@ -33,15 +26,12 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        etPhone = findViewById(R.id.etPhone);
         etUsername = findViewById(R.id.etUsername);
         etPassword = findViewById(R.id.etPassword);
         progressBar = findViewById(R.id.progressBar);
-        Button btnSendOtp = findViewById(R.id.btnSendOtp);
         Button btnLoginCredentials = findViewById(R.id.btnLoginCredentials);
         TextView tvGoToSignup = findViewById(R.id.tvGoToSignup);
 
-        btnSendOtp.setOnClickListener(v -> sendOtp());
         btnLoginCredentials.setOnClickListener(v -> loginByCredentials());
         tvGoToSignup.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
     }
@@ -150,68 +140,6 @@ public class LoginActivity extends AppCompatActivity {
                 }
             }
         });
-    }
-
-    private void sendOtp() {
-        String phone = etPhone.getText().toString().trim();
-        if (TextUtils.isEmpty(phone) || phone.length() < 9) {
-            Toast.makeText(this, "Enter valid phone", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        progressBar.setVisibility(android.view.View.VISIBLE);
-        PhoneAuthOptions options = PhoneAuthOptions.newBuilder(com.google.firebase.auth.FirebaseAuth.getInstance())
-                .setPhoneNumber(phone.startsWith("+") ? phone : "+972" + phone)
-                .setTimeout(60L, TimeUnit.SECONDS)
-                .setActivity(this)
-                .setCallbacks(new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
-                    @Override
-                    public void onVerificationCompleted(@NonNull PhoneAuthCredential credential) {
-                        AuthManager.verifyOtpCredential(credential, new AuthManager.AuthCallback() {
-                            @Override
-                            public void onSuccess(String uid) {
-                                FirebaseHelper.db().collection(Constants.USERS).document(uid).get()
-                                        .addOnSuccessListener(doc -> {
-                                            progressBar.setVisibility(android.view.View.GONE);
-                                            if (!doc.exists()) {
-                                                Intent i = new Intent(LoginActivity.this, RegisterActivity.class);
-                                                i.putExtra("phone", phone);
-                                                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                                startActivity(i);
-                                                return;
-                                            }
-                                            routeByRole(doc.getString("role"));
-                                        })
-                                        .addOnFailureListener(e -> {
-                                            progressBar.setVisibility(android.view.View.GONE);
-                                            Toast.makeText(LoginActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show();
-                                        });
-                            }
-
-                            @Override
-                            public void onError(String error) {
-                                progressBar.setVisibility(android.view.View.GONE);
-                                Toast.makeText(LoginActivity.this, error, Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    }
-
-                    @Override
-                    public void onVerificationFailed(@NonNull FirebaseException e) {
-                        progressBar.setVisibility(android.view.View.GONE);
-                        Toast.makeText(LoginActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-
-                    @Override
-                    public void onCodeSent(@NonNull String verificationId, @NonNull PhoneAuthProvider.ForceResendingToken token) {
-                        progressBar.setVisibility(android.view.View.GONE);
-                        Intent i = new Intent(LoginActivity.this, OtpVerificationActivity.class);
-                        i.putExtra("verificationId", verificationId);
-                        i.putExtra("phone", phone);
-                        startActivity(i);
-                    }
-                })
-                .build();
-        PhoneAuthProvider.verifyPhoneNumber(options);
     }
 
     private void routeByRole(String role) {

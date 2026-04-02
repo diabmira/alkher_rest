@@ -49,43 +49,6 @@
                 style="@style/Text.BodyStrong"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Continue with phone number" />
-
-            <EditText
-                android:id="@+id/etPhone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_8"
-                android:background="@drawable/bg_screen"
-                android:hint="+972501234567"
-                android:inputType="phone"
-                android:padding="@dimen/space_12" />
-
-            <Button
-                android:id="@+id/btnSendOtp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_8"
-                android:background="@drawable/bg_primary_button"
-                android:drawableStart="@android:drawable/ic_menu_call"
-                android:drawablePadding="6dp"
-                android:gravity="center"
-                android:text="@string/send_otp"
-                android:textColor="@color/white" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_12"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="@dimen/space_12">
-
-            <TextView
-                style="@style/Text.BodyStrong"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
                 android:text="Login with email/password" />
 
             <EditText
