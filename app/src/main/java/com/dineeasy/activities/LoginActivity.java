@@ -19,6 +19,7 @@ import com.google.firebase.FirebaseException;
 import com.google.firebase.auth.PhoneAuthCredential;
 import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 public class LoginActivity extends AppCompatActivity {
@@ -54,15 +55,32 @@ public class LoginActivity extends AppCompatActivity {
             Toast.makeText(this, "Enter email/username and password", Toast.LENGTH_SHORT).show();
             return;
         }
-        String normalized = emailOrUser.toLowerCase();
-        if ("admin".equals(normalized) && "admin".equals(password.toLowerCase())) {
+        String normalized = emailOrUser.toLowerCase(Locale.US);
+        String pwdLower = password.toLowerCase(Locale.US);
+        // Short aliases: admin/admin, worker/worker, waiter/waiter
+        if ("admin".equals(normalized) && "admin".equals(pwdLower)) {
             demo(Constants.ROLE_ADMIN);
             return;
         }
         if (("worker".equals(normalized) || "waiter".equals(normalized))
-                && ("worker".equals(password.toLowerCase()) || "waiter".equals(password.toLowerCase()))) {
+                && ("worker".equals(pwdLower) || "waiter".equals(pwdLower))) {
             demo(Constants.ROLE_WAITER);
             return;
+        }
+        // Full demo emails (same accounts as Constants — avoids "login failed" when user types the real email)
+        if (Constants.DEMO_ADMIN_EMAIL.equalsIgnoreCase(emailOrUser.trim())) {
+            if (Constants.DEMO_ADMIN_PASSWORD.equals(password) || "admin".equals(pwdLower)) {
+                demo(Constants.ROLE_ADMIN);
+                return;
+            }
+        }
+        if (Constants.DEMO_WAITER_EMAIL.equalsIgnoreCase(emailOrUser.trim())) {
+            if (Constants.DEMO_WAITER_PASSWORD.equals(password)
+                    || "worker".equals(pwdLower)
+                    || "waiter".equals(pwdLower)) {
+                demo(Constants.ROLE_WAITER);
+                return;
+            }
         }
         progressBar.setVisibility(android.view.View.VISIBLE);
         FirebaseHelper.auth().signInWithEmailAndPassword(emailOrUser, password)
@@ -90,7 +108,8 @@ public class LoginActivity extends AppCompatActivity {
                 })
                 .addOnFailureListener(e -> {
                     progressBar.setVisibility(android.view.View.GONE);
-                    Toast.makeText(this, "Email/password login failed", Toast.LENGTH_SHORT).show();
+                    String msg = e.getMessage() != null ? e.getMessage() : getString(R.string.email_password_login_failed);
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
                 });
     }
 
@@ -98,7 +117,16 @@ public class LoginActivity extends AppCompatActivity {
         LocalSessionManager.setGuestMode(this, false);
         LocalSessionManager.setDemoRole(this, role);
         progressBar.setVisibility(android.view.View.VISIBLE);
-        AuthManager.demoLogin(role, new AuthManager.AuthCallback() {
+        final String email;
+        final String firebasePassword;
+        if (Constants.ROLE_ADMIN.equals(role)) {
+            email = Constants.DEMO_ADMIN_EMAIL;
+            firebasePassword = Constants.DEMO_ADMIN_PASSWORD;
+        } else {
+            email = Constants.DEMO_WAITER_EMAIL;
+            firebasePassword = Constants.DEMO_WAITER_PASSWORD;
+        }
+        AuthManager.signInOrCreateDemoUser(role, email, firebasePassword, new AuthManager.AuthCallback() {
             @Override
             public void onSuccess(String uid) {
                 FirebaseHelper.db().collection(Constants.USERS).document(uid).get()
@@ -116,8 +144,10 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onError(String error) {
                 progressBar.setVisibility(android.view.View.GONE);
-                Toast.makeText(LoginActivity.this, "Demo profile save failed, opening " + role + " mode", Toast.LENGTH_SHORT).show();
-                routeByRole(role);
+                Toast.makeText(LoginActivity.this, error, Toast.LENGTH_LONG).show();
+                if (FirebaseHelper.auth().getCurrentUser() != null) {
+                    routeByRole(role);
+                }
             }
         });
     }

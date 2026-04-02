@@ -9,10 +9,11 @@
     android:padding="10dp">
 
     <ImageView
+        android:id="@+id/ivCartDishImage"
         android:layout_width="52dp"
         android:layout_height="52dp"
         android:background="@drawable/bg_outline_button"
-        android:padding="12dp"
+        android:scaleType="centerCrop"
         android:src="@android:drawable/ic_menu_report_image" />
 
     <LinearLayout

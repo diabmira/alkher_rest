@@ -4,12 +4,15 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
 import com.dineeasy.R;
 import com.dineeasy.models.OrderItem;
 import java.util.List;
+import java.util.Locale;
 
 public class CartItemAdapter extends RecyclerView.Adapter<CartItemAdapter.Holder> {
     public interface CartListener {
@@ -20,9 +23,29 @@ public class CartItemAdapter extends RecyclerView.Adapter<CartItemAdapter.Holder
     private final List<OrderItem> list;
     private final CartListener listener;
 
+    private int lastItemCount = -1;
+
     public CartItemAdapter(List<OrderItem> list, CartListener listener) {
         this.list = list;
         this.listener = listener;
+    }
+
+    /** Prefer this over {@link #notifyDataSetChanged()} when the backing list is the same instance. */
+    public void refreshCart() {
+        int count = list.size();
+        if (lastItemCount < 0) {
+            lastItemCount = count;
+            notifyDataSetChanged();
+            return;
+        }
+        if (count != lastItemCount) {
+            lastItemCount = count;
+            notifyDataSetChanged();
+        } else if (count > 0) {
+            notifyItemRangeChanged(0, count);
+        } else {
+            notifyDataSetChanged();
+        }
     }
 
     @NonNull
@@ -37,7 +60,13 @@ public class CartItemAdapter extends RecyclerView.Adapter<CartItemAdapter.Holder
         OrderItem item = list.get(position);
         h.tvName.setText(item.getDishName());
         h.tvQty.setText(String.valueOf(item.getQuantity()));
-        h.tvPrice.setText("$" + (item.getUnitPrice() * item.getQuantity()));
+        String line = String.format(Locale.US, "%.2f", item.getUnitPrice() * item.getQuantity());
+        h.tvPrice.setText(h.itemView.getContext().getString(R.string.cart_price_line, line));
+        Glide.with(h.itemView.getContext())
+                .load(item.getImageUrl())
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_report_image)
+                .into(h.ivDish);
         h.btnPlus.setOnClickListener(v -> listener.onIncrease(item.getDishId()));
         h.btnMinus.setOnClickListener(v -> listener.onDecrease(item.getDishId()));
     }
@@ -49,9 +78,11 @@ public class CartItemAdapter extends RecyclerView.Adapter<CartItemAdapter.Holder
 
     static class Holder extends RecyclerView.ViewHolder {
         TextView tvName, tvQty, tvPrice;
+        ImageView ivDish;
         ImageButton btnPlus, btnMinus;
         Holder(@NonNull View itemView) {
             super(itemView);
+            ivDish = itemView.findViewById(R.id.ivCartDishImage);
             tvName = itemView.findViewById(R.id.tvCartDishName);
             tvQty = itemView.findViewById(R.id.tvCartQty);
             tvPrice = itemView.findViewById(R.id.tvCartPrice);

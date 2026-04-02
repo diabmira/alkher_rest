@@ -5,4 +5,12 @@
     <string name="send_otp">Send OTP</string>
     <string name="verify_otp">Verify OTP</string>
     <string name="place_order">Place Order</string>
+    <string name="cart_subtotal">Subtotal: %1$s</string>
+    <string name="cart_service_fee">Service Fee: %1$s</string>
+    <string name="cart_total">Total: %1$s</string>
+    <string name="cart_price_line">$%1$s</string>
+    <string name="dish_image_upload_failed">Could not upload image. Check your connection and Storage rules.</string>
+    <string name="sign_in_to_manage_menu">Sign in to manage the menu.</string>
+    <string name="login_demo_hint">Admin: type admin and admin, or email admin@alkher.restaurant with password admin1 (or admin). Waiter: waiter@alkher.restaurant / waiter1. Enable Email/Password in Firebase.</string>
+    <string name="email_password_login_failed">Email/password login failed</string>
 </resources>

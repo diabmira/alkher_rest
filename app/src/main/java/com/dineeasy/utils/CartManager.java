@@ -19,7 +19,7 @@ public class CartManager {
                 return;
             }
         }
-        cartItems.add(new OrderItem(dish.getId(), dish.getName(), 1, dish.getPrice()));
+        cartItems.add(new OrderItem(dish.getId(), dish.getName(), dish.getImageUrl(), 1, dish.getPrice()));
     }
 
     public static void increase(String dishId) {

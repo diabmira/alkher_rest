@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class CartFragment extends Fragment {
     private TextView tvTotal;
@@ -148,8 +149,8 @@ public class CartFragment extends Fragment {
                         spinnerTable.setSelection(0);
                         refresh();
 
-                        if (dineIn && tableNumber != null) {
-                            final int finalTableNumber = tableNumber;
+                        if (dineIn) {
+                            final int finalTableNumber = Objects.requireNonNull(tableNumber);
                             FirebaseHelper.db().collection(Constants.TABLES).whereEqualTo("number", finalTableNumber).get()
                                     .addOnSuccessListener(snap -> {
                                         if (!snap.isEmpty()) {
@@ -159,18 +160,26 @@ public class CartFragment extends Fragment {
                                         }
                                     });
                         }
-                        NotificationHelper.show(
-                                requireContext(),
-                                doc.getId().hashCode(),
-                                "Order Placed",
-                                "Your order was placed successfully"
-                        );
+                        try {
+                            NotificationHelper.show(
+                                    requireContext(),
+                                    doc.getId().hashCode(),
+                                    "Order Placed",
+                                    "Your order was placed successfully"
+                            );
+                        } catch (Exception ignored) {
+                            // Keep order placement successful even if notification cannot be shown.
+                        }
                         new AlertDialog.Builder(requireContext())
                                 .setTitle("Success")
                                 .setMessage("Order placed successfully!")
                                 .setPositiveButton("OK", null)
                                 .show();
-                        NotificationHelper.schedule(requireContext(), System.currentTimeMillis() + 2 * 60 * 1000, "Order Ready Soon", "Check your active orders", doc.getId().hashCode());
+                        try {
+                            NotificationHelper.schedule(requireContext(), System.currentTimeMillis() + 2 * 60 * 1000, "Order Ready Soon", "Check your active orders", doc.getId().hashCode());
+                        } catch (Exception ignored) {
+                            // Scheduling reminders should not break ordering.
+                        }
                     })
                     .addOnFailureListener(e -> {
                         new AlertDialog.Builder(requireContext())
@@ -185,14 +194,15 @@ public class CartFragment extends Fragment {
     }
 
     private void refresh() {
-        adapter.notifyDataSetChanged();
+        adapter.refreshCart();
         double subtotal = CartManager.total();
         double serviceFee = 0;
         double total = subtotal + serviceFee;
 
-        tvSubtotal.setText("Subtotal: $" + String.format(java.util.Locale.US, "%.2f", subtotal));
-        tvServiceFee.setText("Service Fee: $" + String.format(java.util.Locale.US, "%.2f", serviceFee));
-        tvTotal.setText("Total: $" + String.format(java.util.Locale.US, "%.2f", total));
+        java.util.Locale us = java.util.Locale.US;
+        tvSubtotal.setText(getString(R.string.cart_subtotal, String.format(us, "%.2f", subtotal)));
+        tvServiceFee.setText(getString(R.string.cart_service_fee, String.format(us, "%.2f", serviceFee)));
+        tvTotal.setText(getString(R.string.cart_total, String.format(us, "%.2f", total)));
         layoutEmptyCart.setVisibility(CartManager.getItems().isEmpty() ? View.VISIBLE : View.GONE);
     }
 
